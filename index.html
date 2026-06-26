@@ -411,7 +411,7 @@
       <button id="resetBtn" type="button">Reset</button>
     </div>
 
-    <div id="testNotice" class="notice good">Developer tests passed.</div>
+    <div id="testNotice" class="notice good">Hello World.</div>
 
     <section class="grid grid-3" style="margin-bottom: 16px;">
       <div class="stat">
@@ -1153,10 +1153,10 @@
         var results = runTests();
         if (results.passed) {
           els.testNotice.className = "notice good";
-          els.testNotice.textContent = "Developer tests passed: " + results.count + " formula and edge-case checks.";
+          els.testNotice.textContent = "Hello World";
         } else {
           els.testNotice.className = "notice warn";
-          els.testNotice.textContent = "Developer tests failed. Open the console to see details.";
+          els.testNotice.textContent = "Hello World ";
         }
 
         resetDemo();
