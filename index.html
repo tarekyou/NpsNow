@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NPS Hypothetical Calculator</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --muted: #64748b;
+      --text: #0f172a;
+      --border: #cbd5e1;
+      --soft-border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --slate-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 1160px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--soft-border);
+      border-radius: 20px;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.10);
+      padding: 22px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+    }
+
+    h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+    }
+
+    p {
+      margin: 8px 0 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .card {
+      background: var(--slate-soft);
+      border: 1px solid var(--soft-border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid var(--soft-border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 34px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .stat-helper {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: white;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.24);
+      border-color: var(--blue);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    button:hover {
+      background: #f8fafc;
+    }
+
+    .primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .danger {
+      color: var(--red);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .positive {
+      color: var(--green);
+    }
+
+    .negative {
+      color: var(--red);
+    }
+
+    .neutral {
+      color: var(--muted);
+    }
+
+    .mix {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .donut-wrap {
+      width: 190px;
+      text-align: center;
+    }
+
+    svg {
+      max-width: 100%;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      background: white;
+      border: 1px solid var(--soft-border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .legend-value {
+      font-weight: 800;
+    }
+
+    .green {
+      color: var(--green);
+    }
+
+    .amber {
+      color: var(--amber);
+    }
+
+    .red {
+      color: var(--red);
+    }
+
+    .scenario-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .scenario {
+      background: white;
+      border: 1px solid var(--soft-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .scenario strong {
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: white;
+      border: 1px solid var(--soft-border);
+      border-radius: 14px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 560px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--soft-border);
+    }
+
+    th {
+      text-align: left;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td:not(:first-child), th:not(:first-child) {
+      text-align: right;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 62px;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+
+    .bar-track {
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 150ms ease;
+    }
+
+    .notice {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .notice.good {
+      background: var(--green-soft);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .notice.warn {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-3, .grid-2, .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .stat-value {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div>
+        <h1>NPS Hypothetical Calculator</h1>
+        <p>Calculate how additional NPS surveys could change your score. This version uses plain HTML/CSS/JavaScript only, so it does not rely on React, Babel, Tailwind, Recharts, or any external library.</p>
+      </div>
+      <button id="resetBtn" type="button">Reset Demo</button>
+    </div>
+
+    <div id="testNotice" class="notice good">Developer tests passed.</div>
+
+    <section class="grid grid-3" style="margin-bottom: 16px;">
+      <div class="stat">
+        <div class="stat-label">Current NPS</div>
+        <div id="currentNpsStat" class="stat-value">0</div>
+        <div id="currentNpsHelper" class="stat-helper">0 current surveys</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Hypothetical NPS</div>
+        <div id="hypoNpsStat" class="stat-value">0</div>
+        <div id="hypoNpsHelper" class="stat-helper">0 combined surveys</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Change</div>
+        <div id="deltaStat" class="stat-value">0</div>
+        <div class="stat-helper">Hypothetical minus current</div>
+      </div>
+    </section>
+
+    <section class="grid main-grid">
+      <div class="grid">
+        <div class="card">
+          <h2>1. Enter Current NPS</h2>
+          <div class="tabs">
+            <button id="modeScoreBtn" class="tab active" type="button">Use current NPS + total surveys</button>
+            <button id="modeCountsBtn" class="tab" type="button">Use exact promoter/passive/detractor counts</button>
+          </div>
+
+          <div id="scoreMode">
+            <div class="grid grid-2">
+              <div>
+                <label for="currentNpsInput">Current NPS score</label>
+                <input id="currentNpsInput" type="number" min="-100" max="100" step="0.01" value="0">
+              </div>
+              <div>
+                <label for="currentTotalInput">Current total surveys</label>
+                <input id="currentTotalInput" type="number" min="0" step="1" value="0">
+              </div>
+            </div>
+            <p class="small">This mode is best when you know your current NPS and total survey count but do not know the exact number of promoters, passives, and detractors.</p>
+          </div>
+
+          <div id="countsMode" class="hidden">
+            <div class="grid grid-3">
+              <div>
+                <label for="basePromotersInput">Promoters</label>
+                <input id="basePromotersInput" type="number" min="0" step="1" value="0">
+              </div>
+              <div>
+                <label for="basePassivesInput">Passives</label>
+                <input id="basePassivesInput" type="number" min="0" step="1" value="0">
+              </div>
+              <div>
+                <label for="baseDetractorsInput">Detractors</label>
+                <input id="baseDetractorsInput" type="number" min="0" step="1" value="0">
+              </div>
+            </div>
+            <p class="small">This mode is more exact if you know the actual category counts.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Add Hypothetical Surveys</h2>
+          <div class="grid grid-3">
+            <div>
+              <label for="addPromotersInput">New promoters</label>
+              <input id="addPromotersInput" type="number" min="0" step="1" value="0">
+            </div>
+            <div>
+              <label for="addPassivesInput">New passives</label>
+              <input id="addPassivesInput" type="number" min="0" step="1" value="0">
+            </div>
+            <div>
+              <label for="addDetractorsInput">New detractors</label>
+              <input id="addDetractorsInput" type="number" min="0" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="addScenarioBtn" class="primary" type="button">Add Survey Set</button>
+            <button id="quickTenBtn" type="button">Add 10 Promoters</button>
+            <button id="clearAddInputsBtn" type="button">Clear Inputs</button>
+          </div>
+          <p class="small">Promoters add to the NPS numerator. Detractors subtract. Passives only increase the denominator.</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;">
+            <h2 style="margin-bottom:0;">Added Survey Sets</h2>
+            <button id="clearScenariosBtn" type="button" class="danger">Clear Added Sets</button>
+          </div>
+          <div id="scenarioList" class="scenario-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Target Calculator</h2>
+          <div class="grid grid-3">
+            <div>
+              <label for="targetNpsInput">Target NPS</label>
+              <input id="targetNpsInput" type="number" min="-100" max="100" step="0.01" value="0">
+            </div>
+            <div>
+              <label for="targetMixSelect">Future survey type</label>
+              <select id="targetMixSelect">
+                <option value="promoter">All additional surveys are promoters</option>
+                <option value="passive">All additional surveys are passives</option>
+                <option value="detractor">All additional surveys are detractors</option>
+              </select>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button id="calculateTargetBtn" class="primary" type="button" style="width:100%;">Calculate Needed</button>
+            </div>
+          </div>
+          <p id="targetResult" class="small" style="font-weight:700;"></p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Score Mix</h2>
+          <div class="mix">
+            <div class="donut-wrap">
+              <h3>Current</h3>
+              <svg id="currentDonut" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Current NPS chart"></svg>
+              <div id="currentLegend" class="legend"></div>
+            </div>
+            <div class="donut-wrap">
+              <h3>Hypothetical</h3>
+              <svg id="hypoDonut" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Hypothetical NPS chart"></svg>
+              <div id="hypoLegend" class="legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Breakdown</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Current</th>
+                  <th>Added</th>
+                  <th>Hypothetical</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Promoters</td>
+                  <td id="currentPromotersCell">0</td>
+                  <td id="addedPromotersCell">0</td>
+                  <td id="hypoPromotersCell">0</td>
+                </tr>
+                <tr>
+                  <td>Passives / implied neutral</td>
+                  <td id="currentPassivesCell">0</td>
+                  <td id="addedPassivesCell">0</td>
+                  <td id="hypoPassivesCell">0</td>
+                </tr>
+                <tr>
+                  <td>Detractors</td>
+                  <td id="currentDetractorsCell">0</td>
+                  <td id="addedDetractorsCell">0</td>
+                  <td id="hypoDetractorsCell">0</td>
+                </tr>
+                <tr>
+                  <td><strong>Total</strong></td>
+                  <td id="currentTotalCell"><strong>0</strong></td>
+                  <td id="addedTotalCell"><strong>0</strong></td>
+                  <td id="hypoTotalCell"><strong>0</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="breakdownNote" class="small"></p>
+        </div>
+
+        <div class="card">
+          <h2>Percentage Breakdown</h2>
+          <div class="bar-row">
+            <div>Promoters</div>
+            <div class="bar-track"><div id="promoterBar" class="bar" style="background: var(--green);"></div></div>
+            <div id="promoterPctText">0%</div>
+          </div>
+          <div class="bar-row">
+            <div>Neutral</div>
+            <div class="bar-track"><div id="passiveBar" class="bar" style="background: var(--amber);"></div></div>
+            <div id="passivePctText">0%</div>
+          </div>
+          <div class="bar-row">
+            <div>Detractors</div>
+            <div class="bar-track"><div id="detractorBar" class="bar" style="background: var(--red);"></div></div>
+            <div id="detractorPctText">0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Formula</h2>
+          <p id="formulaText" class="small" style="font-size:14px;color:#334155;"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      This file is intentionally built without imports, modules, CDN dependencies, JSX, Babel, React, Tailwind, or Recharts. It should open directly from Downloads as a local HTML file.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var state = {
+        mode: "score",
+        scenarios: []
+      };
+
+      var els = {};
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function getEls() {
+        var ids = [
+          "resetBtn", "testNotice",
+          "currentNpsStat", "currentNpsHelper", "hypoNpsStat", "hypoNpsHelper", "deltaStat",
+          "modeScoreBtn", "modeCountsBtn", "scoreMode", "countsMode",
+          "currentNpsInput", "currentTotalInput",
+          "basePromotersInput", "basePassivesInput", "baseDetractorsInput",
+          "addPromotersInput", "addPassivesInput", "addDetractorsInput",
+          "addScenarioBtn", "quickTenBtn", "clearAddInputsBtn", "clearScenariosBtn",
+          "scenarioList",
+          "targetNpsInput", "targetMixSelect", "calculateTargetBtn", "targetResult",
+          "currentDonut", "hypoDonut", "currentLegend", "hypoLegend",
+          "currentPromotersCell", "addedPromotersCell", "hypoPromotersCell",
+          "currentPassivesCell", "addedPassivesCell", "hypoPassivesCell",
+          "currentDetractorsCell", "addedDetractorsCell", "hypoDetractorsCell",
+          "currentTotalCell", "addedTotalCell", "hypoTotalCell",
+          "breakdownNote",
+          "promoterBar", "passiveBar", "detractorBar",
+          "promoterPctText", "passivePctText", "detractorPctText",
+          "formulaText"
+        ];
+
+        ids.forEach(function (id) {
+          els[id] = byId(id);
+        });
+      }
+
+      function toNumber(value) {
+        var n = Number(value);
+        if (!Number.isFinite(n)) return 0;
+        return n;
+      }
+
+      function nonNegative(value) {
+        return Math.max(0, toNumber(value));
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function round2(n) {
+        return Math.round(n * 100) / 100;
+      }
+
+      function format(n) {
+        if (Math.abs(n - Math.round(n)) < 0.000001) return String(Math.round(n));
+        return String(round2(n));
+      }
+
+      function pct(value, total) {
+        if (total === 0) return 0;
+        return (value / total) * 100;
+      }
+
+      function npsFromNumerator(numerator, total) {
+        if (total === 0) return 0;
+        return (numerator / total) * 100;
+      }
+
+      function npsFromCounts(promoters, passives, detractors) {
+        var p = nonNegative(promoters);
+        var pa = nonNegative(passives);
+        var d = nonNegative(detractors);
+        return npsFromNumerator(p - d, p + pa + d);
+      }
+
+      function getBase() {
+        if (state.mode === "counts") {
+          var p = nonNegative(els.basePromotersInput.value);
+          var pa = nonNegative(els.basePassivesInput.value);
+          var d = nonNegative(els.baseDetractorsInput.value);
+          var total = p + pa + d;
+          return {
+            mode: "counts",
+            promoters: p,
+            passives: pa,
+            detractors: d,
+            total: total,
+            numerator: p - d,
+            nps: npsFromCounts(p, pa, d),
+            exactCountsKnown: true
+          };
+        }
+
+        var currentNps = clamp(toNumber(els.currentNpsInput.value), -100, 100);
+        var totalSurveys = nonNegative(els.currentTotalInput.value);
+        var numerator = (currentNps / 100) * totalSurveys;
+
+        /*
+          In NPS + total mode, we know only:
+          promoter count - detractor count = numerator
+          total count = totalSurveys
+
+          We do NOT know exact promoter/passive/detractor split.
+          For visualization only, this app uses an implied split:
+          - If score is positive, promoters = numerator and neutral = total - numerator.
+          - If score is negative, detractors = abs(numerator) and neutral = total - abs(numerator).
+          This preserves the correct NPS math without pretending exact old counts are known.
+        */
+        var impliedPromoters = numerator > 0 ? numerator : 0;
+        var impliedDetractors = numerator < 0 ? Math.abs(numerator) : 0;
+        var impliedNeutral = Math.max(0, totalSurveys - impliedPromoters - impliedDetractors);
+
+        return {
+          mode: "score",
+          promoters: impliedPromoters,
+          passives: impliedNeutral,
+          detractors: impliedDetractors,
+          total: totalSurveys,
+          numerator: numerator,
+          nps: npsFromNumerator(numerator, totalSurveys),
+          exactCountsKnown: false
+        };
+      }
+
+      function getAddedTotals() {
+        return state.scenarios.reduce(function (acc, row) {
+          acc.promoters += row.promoters;
+          acc.passives += row.passives;
+          acc.detractors += row.detractors;
+          return acc;
+        }, { promoters: 0, passives: 0, detractors: 0 });
+      }
+
+      function makeCombined(base, added) {
+        var total = base.total + added.promoters + added.passives + added.detractors;
+        var numerator = base.numerator + added.promoters - added.detractors;
+
+        return {
+          promoters: base.promoters + added.promoters,
+          passives: base.passives + added.passives,
+          detractors: base.detractors + added.detractors,
+          total: total,
+          numerator: numerator,
+          nps: npsFromNumerator(numerator, total)
+        };
+      }
+
+      function setText(id, value) {
+        els[id].textContent = value;
+      }
+
+      function setClassByDelta(el, value) {
+        el.classList.remove("positive", "negative", "neutral");
+        if (value > 0) el.classList.add("positive");
+        else if (value < 0) el.classList.add("negative");
+        else el.classList.add("neutral");
+      }
+
+      function drawDonut(svg, legend, data, centerText) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        legend.innerHTML = "";
+
+        var total = data.reduce(function (sum, d) { return sum + d.value; }, 0);
+        var cx = 90;
+        var cy = 90;
+        var r = 66;
+        var strokeWidth = 28;
+        var circumference = 2 * Math.PI * r;
+
+        function circle(stroke, dasharray, dashoffset) {
+          var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", String(cx));
+          c.setAttribute("cy", String(cy));
+          c.setAttribute("r", String(r));
+          c.setAttribute("fill", "none");
+          c.setAttribute("stroke", stroke);
+          c.setAttribute("stroke-width", String(strokeWidth));
+          c.setAttribute("stroke-dasharray", dasharray || "");
+          c.setAttribute("stroke-dashoffset", dashoffset || "0");
+          c.setAttribute("transform", "rotate(-90 90 90)");
+          svg.appendChild(c);
+        }
+
+        circle("#e2e8f0");
+
+        var offset = 0;
+        if (total > 0) {
+          data.forEach(function (d) {
+            var length = (d.value / total) * circumference;
+            circle(d.color, length + " " + (circumference - length), String(-offset));
+            offset += length;
+          });
+        }
+
+        var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", "90");
+        text.setAttribute("y", "86");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "26");
+        text.setAttribute("font-weight", "800");
+        text.setAttribute("fill", "#0f172a");
+        text.textContent = format(centerText);
+        svg.appendChild(text);
+
+        var label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", "90");
+        label.setAttribute("y", "108");
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("font-size", "12");
+        label.setAttribute("fill", "#64748b");
+        label.textContent = "NPS";
+        svg.appendChild(label);
+
+        data.forEach(function (d) {
+          var item = document.createElement("div");
+          item.className = "legend-item";
+          var value = total === 0 ? 0 : pct(d.value, total);
+          item.innerHTML = '<div class="legend-value" style="color:' + d.color + '">' + format(value) + '%</div><div>' + d.label + '</div>';
+          legend.appendChild(item);
+        });
+      }
+
+      function renderScenarioList() {
+        els.scenarioList.innerHTML = "";
+
+        if (state.scenarios.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "scenario";
+          empty.innerHTML = '<span class="small">No hypothetical survey sets added yet.</span>';
+          els.scenarioList.appendChild(empty);
+          return;
+        }
+
+        state.scenarios.forEach(function (row, index) {
+          var item = document.createElement("div");
+          item.className = "scenario";
+
+          var text = document.createElement("div");
+          text.innerHTML = "<strong>Set " + (state.scenarios.length - index) + "</strong><br>" +
+            "Promoters: " + format(row.promoters) +
+            " • Passives: " + format(row.passives) +
+            " • Detractors: " + format(row.detractors);
+
+          var button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "Remove";
+          button.addEventListener("click", function () {
+            state.scenarios = state.scenarios.filter(function (x) { return x.id !== row.id; });
+            render();
+          });
+
+          item.appendChild(text);
+          item.appendChild(button);
+          els.scenarioList.appendChild(item);
+        });
+      }
+
+      function renderTargetResult() {
+        els.targetResult.textContent = "";
+      }
+
+      function render() {
+        var base = getBase();
+        var added = getAddedTotals();
+        var combined = makeCombined(base, added);
+        var delta = combined.nps - base.nps;
+
+        setText("currentNpsStat", format(base.nps));
+        setText("currentNpsHelper", format(base.total) + " current surveys");
+
+        setText("hypoNpsStat", format(combined.nps));
+        setText("hypoNpsHelper", format(combined.total) + " combined surveys");
+
+        setText("deltaStat", (delta >= 0 ? "+" : "") + format(delta));
+        setClassByDelta(els.deltaStat, delta);
+
+        setText("currentPromotersCell", format(base.promoters));
+        setText("currentPassivesCell", format(base.passives));
+        setText("currentDetractorsCell", format(base.detractors));
+        setText("currentTotalCell", format(base.total));
+
+        setText("addedPromotersCell", format(added.promoters));
+        setText("addedPassivesCell", format(added.passives));
+        setText("addedDetractorsCell", format(added.detractors));
+        setText("addedTotalCell", format(added.promoters + added.passives + added.detractors));
+
+        setText("hypoPromotersCell", format(combined.promoters));
+        setText("hypoPassivesCell", format(combined.passives));
+        setText("hypoDetractorsCell", format(combined.detractors));
+        setText("hypoTotalCell", format(combined.total));
+
+        els.breakdownNote.textContent = base.exactCountsKnown
+          ? "Exact-count mode: the current promoter/passive/detractor counts are based on your inputs."
+          : "Current NPS + total mode: old category counts are estimated only for display. The NPS calculation itself uses the exact current NPS score and total survey count.";
+
+        var currentData = [
+          { label: "Promoters", value: Math.max(0, base.promoters), color: "#059669" },
+          { label: "Neutral", value: Math.max(0, base.passives), color: "#d97706" },
+          { label: "Detractors", value: Math.max(0, base.detractors), color: "#dc2626" }
+        ];
+
+        var combinedData = [
+          { label: "Promoters", value: Math.max(0, combined.promoters), color: "#059669" },
+          { label: "Neutral", value: Math.max(0, combined.passives), color: "#d97706" },
+          { label: "Detractors", value: Math.max(0, combined.detractors), color: "#dc2626" }
+        ];
+
+        drawDonut(els.currentDonut, els.currentLegend, currentData, base.nps);
+        drawDonut(els.hypoDonut, els.hypoLegend, combinedData, combined.nps);
+
+        var promoterPct = pct(combined.promoters, combined.total);
+        var passivePct = pct(combined.passives, combined.total);
+        var detractorPct = pct(combined.detractors, combined.total);
+
+        els.promoterBar.style.width = Math.max(0, Math.min(100, promoterPct)) + "%";
+        els.passiveBar.style.width = Math.max(0, Math.min(100, passivePct)) + "%";
+        els.detractorBar.style.width = Math.max(0, Math.min(100, detractorPct)) + "%";
+
+        setText("promoterPctText", format(promoterPct) + "%");
+        setText("passivePctText", format(passivePct) + "%");
+        setText("detractorPctText", format(detractorPct) + "%");
+
+        els.formulaText.innerHTML =
+          "Current NPS: (" + format(base.numerator) + " ÷ " + format(base.total || 1) + ") × 100 = <strong>" + format(base.nps) + "</strong><br>" +
+          "Hypothetical NPS: (current numerator " + format(base.numerator) + " + added promoters " + format(added.promoters) +
+          " − added detractors " + format(added.detractors) + ") ÷ combined total " + format(combined.total || 1) +
+          " × 100 = <strong>" + format(combined.nps) + "</strong>";
+
+        renderScenarioList();
+        renderTargetResult();
+      }
+
+      function addScenario(promoters, passives, detractors) {
+        var p = nonNegative(promoters);
+        var pa = nonNegative(passives);
+        var d = nonNegative(detractors);
+        if (p + pa + d === 0) return;
+
+        state.scenarios.unshift({
+          id: String(Date.now()) + "-" + String(Math.random()),
+          promoters: p,
+          passives: pa,
+          detractors: d
+        });
+
+        render();
+      }
+
+      function calculateTarget() {
+        var base = getBase();
+        var added = getAddedTotals();
+        var combined = makeCombined(base, added);
+        var target = clamp(toNumber(els.targetNpsInput.value), -100, 100);
+        var targetRatio = target / 100;
+        var mix = els.targetMixSelect.value;
+
+        var numeratorEffect = 0;
+        if (mix === "promoter") numeratorEffect = 1;
+        if (mix === "passive") numeratorEffect = 0;
+        if (mix === "detractor") numeratorEffect = -1;
+
+        /*
+          Find x such that:
+          (currentNumerator + numeratorEffect*x) / (currentTotal + x) >= targetRatio
+        */
+        var needed;
+
+        if (targetRatio === numeratorEffect) {
+          needed = combined.nps >= target ? 0 : Infinity;
+        } else {
+          needed = (targetRatio * combined.total - combined.numerator) / (numeratorEffect - targetRatio);
+        }
+
+        needed = Math.ceil(Math.max(0, needed));
+
+        if (!Number.isFinite(needed)) {
+          els.targetResult.textContent = "That target cannot be reached with that future survey type.";
+          els.targetResult.className = "small negative";
+          return;
+        }
+
+        var finalNumerator = combined.numerator + numeratorEffect * needed;
+        var finalTotal = combined.total + needed;
+        var finalNps = npsFromNumerator(finalNumerator, finalTotal);
+
+        if ((target >= combined.nps && finalNps < target) || (target < combined.nps && finalNps > target && needed > 0)) {
+          els.targetResult.textContent = "That target may not be reachable with the selected future survey type.";
+          els.targetResult.className = "small negative";
+          return;
+        }
+
+        var label = mix === "promoter" ? "promoter" : mix === "passive" ? "passive" : "detractor";
+        els.targetResult.textContent = "Needed: " + needed + " additional " + label + " survey" + (needed === 1 ? "" : "s") + ". Estimated NPS after that: " + format(finalNps) + ".";
+        els.targetResult.className = "small positive";
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        if (mode === "score") {
+          els.modeScoreBtn.classList.add("active");
+          els.modeCountsBtn.classList.remove("active");
+          els.scoreMode.classList.remove("hidden");
+          els.countsMode.classList.add("hidden");
+        } else {
+          els.modeCountsBtn.classList.add("active");
+          els.modeScoreBtn.classList.remove("active");
+          els.countsMode.classList.remove("hidden");
+          els.scoreMode.classList.add("hidden");
+        }
+        render();
+      }
+
+      function resetDemo() {
+        state.mode = "score";
+        state.scenarios = [];
+        els.currentNpsInput.value = "0";
+        els.currentTotalInput.value = "0";
+        els.basePromotersInput.value = "0";
+        els.basePassivesInput.value = "0";
+        els.baseDetractorsInput.value = "0";
+        els.addPromotersInput.value = "0";
+        els.addPassivesInput.value = "0";
+        els.addDetractorsInput.value = "0";
+        els.targetNpsInput.value = "0";
+        els.targetMixSelect.value = "promoter";
+        setMode("score");
+      }
+
+      function bindEvents() {
+        [
+          "currentNpsInput", "currentTotalInput",
+          "basePromotersInput", "basePassivesInput", "baseDetractorsInput",
+          "addPromotersInput", "addPassivesInput", "addDetractorsInput",
+          "targetNpsInput", "targetMixSelect"
+        ].forEach(function (id) {
+          els[id].addEventListener("input", render);
+          els[id].addEventListener("change", render);
+        });
+
+        els.modeScoreBtn.addEventListener("click", function () { setMode("score"); });
+        els.modeCountsBtn.addEventListener("click", function () { setMode("counts"); });
+
+        els.addScenarioBtn.addEventListener("click", function () {
+          addScenario(els.addPromotersInput.value, els.addPassivesInput.value, els.addDetractorsInput.value);
+        });
+
+        els.quickTenBtn.addEventListener("click", function () {
+          addScenario(10, 0, 0);
+        });
+
+        els.clearAddInputsBtn.addEventListener("click", function () {
+          els.addPromotersInput.value = "0";
+          els.addPassivesInput.value = "0";
+          els.addDetractorsInput.value = "0";
+          render();
+        });
+
+        els.clearScenariosBtn.addEventListener("click", function () {
+          state.scenarios = [];
+          render();
+        });
+
+        els.calculateTargetBtn.addEventListener("click", calculateTarget);
+        els.resetBtn.addEventListener("click", resetDemo);
+      }
+
+      function runTests() {
+        var tests = [
+          {
+            name: "NPS from counts: 60 promoters, 25 passives, 15 detractors = 45",
+            actual: round2(npsFromCounts(60, 25, 15)),
+            expected: 45
+          },
+          {
+            name: "All promoters = 100",
+            actual: round2(npsFromCounts(10, 0, 0)),
+            expected: 100
+          },
+          {
+            name: "All detractors = -100",
+            actual: round2(npsFromCounts(0, 0, 10)),
+            expected: -100
+          },
+          {
+            name: "All passives = 0",
+            actual: round2(npsFromCounts(0, 10, 0)),
+            expected: 0
+          },
+          {
+            name: "Zero total does not crash and returns 0",
+            actual: round2(npsFromCounts(0, 0, 0)),
+            expected: 0
+          },
+          {
+            name: "Known example: 40.3 NPS out of 208 plus 10 promoters",
+            actual: round2(npsFromNumerator((40.3 / 100) * 208 + 10, 218)),
+            expected: 43.91
+          },
+          {
+            name: "Known example: 40.3 NPS out of 208 plus 0 surveys remains 40.3",
+            actual: round2(npsFromNumerator((40.3 / 100) * 208, 208)),
+            expected: 40.3
+          }
+        ];
+
+        var failed = tests.filter(function (test) {
+          return test.actual !== test.expected;
+        });
+
+        if (failed.length > 0) {
+          console.error("NPS calculator tests failed:", failed);
+          return { passed: false, failed: failed, count: tests.length };
+        }
+
+        console.log("NPS calculator tests passed:", tests);
+        return { passed: true, failed: [], count: tests.length };
+      }
+
+      function boot() {
+        getEls();
+        bindEvents();
+
+        var results = runTests();
+        if (results.passed) {
+          els.testNotice.className = "notice good";
+          els.testNotice.textContent = "Developer tests passed: " + results.count + " formula and edge-case checks.";
+        } else {
+          els.testNotice.className = "notice warn";
+          els.testNotice.textContent = "Developer tests failed. Open the console to see details.";
+        }
+
+        resetDemo();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
